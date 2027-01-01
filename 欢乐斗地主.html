@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102638">
+<title>欢乐斗地主 · 经典场</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif}
+body{margin:0;background:#061722;color:#fff4d3;user-select:none;overflow:hidden;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;border:0;padding:0;background:none;outline:none;transition:filter .14s,translate .14s}
+button:focus-visible{outline:4px solid #fff4ba;outline-offset:4px}
+button:active:not(:disabled){translate:0 3px;filter:brightness(.96)}
+button:disabled{cursor:default;filter:grayscale(.65) brightness(.7)}
+@media(hover:hover){button:hover:not(:disabled){filter:brightness(1.15);translate:0 -2px}}
+svg{display:block;overflow:visible}
+#game{position:absolute;left:50%;top:50%;transform-origin:center;overflow:hidden;background:#092434;isolation:isolate}
+#land,#table,.layer{position:absolute;inset:0;pointer-events:none}
+#land svg,#table>svg{width:100%;height:100%}
+#table:after{content:"";position:absolute;inset:0;box-shadow:inset 0 -45px 95px #0016137a;pointer-events:none}
+.spark{position:absolute;pointer-events:none;width:4px;height:4px;border-radius:100%;background:#ffed87;box-shadow:0 0 7px 2px #ffce438e;animation:float ease-in-out infinite alternate}
+@keyframes float{from{opacity:.1;translate:-5px 6px}to{opacity:.85;translate:3px -10px}}
+#brand{position:absolute;top:30px;left:38px;width:310px;height:84px;display:flex;align-items:center;filter:drop-shadow(0 4px 2px #08101f99)}
+#brand svg{width:85px;height:85px}
+#brand b{position:relative;display:block;white-space:nowrap;font:1000 48px/1.35 "Microsoft YaHei",sans-serif;letter-spacing:-2px;margin-left:-4px;color:#8c360e;transform:skewX(-10deg) rotate(-4deg);-webkit-text-stroke:5px #773111;text-shadow:0 5px 0 #591c0e,1px 7px 0 #2e1212}
+#brand b:before{content:attr(data-t);position:absolute;inset:0;background:linear-gradient(#fffdef 15%,#fff4ab 40%,#ffd04d 54%,#ffa728 82%);-webkit-background-clip:text;color:transparent;-webkit-text-stroke:1.4px #fff2a4;text-shadow:none}
+#toolbar{position:absolute;right:36px;top:39px;display:flex;gap:16px}
+.tool{width:59px;height:59px;display:grid;place-items:center;background:linear-gradient(162deg,#35596c,#132c40 70%);border-radius:50%;border:2px solid #ebc682;box-shadow:0 4px 0 #061326aa,0 5px 12px #060f21aa,inset 0 0 0 3px #0a2036aa,inset 0 6px 8px #fff3ca30;color:#ffdf94}
+.tool svg{width:29px;height:29px;filter:drop-shadow(0 2px 1px #0007)}
+#kitty{position:absolute;top:25px;left:50%;translate:-50% 0;display:flex;gap:8px;filter:drop-shadow(0 6px 5px #18090d77)}
+.back{position:relative;display:grid;place-items:center;width:67px;height:93px;border:4px solid #fff1d0;box-shadow:inset 0 0 0 2px #aa211a,inset 0 0 0 4px #ffc678,0 2px 0 0 #a58052;border-radius:8px;background:radial-gradient(ellipse,#fa6842,transparent 67%),repeating-linear-gradient(45deg,#ffb5774d 0 1.3px,transparent 1.5px 7px),repeating-linear-gradient(-45deg,#ffb5774d 0 1.3px,transparent 1.5px 7px),#bd2521}
+.back svg{width:46px;height:60px}
+#stats{display:flex;align-items:center;justify-content:center;gap:18px;position:absolute;left:50%;translate:-50%;top:131px;background:linear-gradient(#082c2bef,#0b3f3bef);box-shadow:inset 0 2px 6px #001c20aa,0 2px 2px #fff1ac30;border:1.6px solid #d1aa65;border-radius:24px;height:44px;padding:0 25px;font-size:20px;font-weight:bold;color:#f5deb2;white-space:nowrap}
+#stats span{display:flex;align-items:center;gap:10px}
+#stats i{height:20px;width:1px;background:#ecd49766}
+#stats b{font:bold 27px/1 Georgia,serif;color:#ffcf4e;text-shadow:0 2px #571e08}
+#crest{position:absolute;top:37.7%;left:50%;translate:-50% -50%;color:#d9efa9;opacity:.245;width:360px;text-align:center;pointer-events:none}
+#crest svg{width:100%}
+#crest span{position:absolute;top:50%;left:50%;translate:-50% -50%;font:bold 53px/1 "STKaiti","KaiTi","Microsoft YaHei";letter-spacing:5px;white-space:nowrap;text-indent:5px}
+.player{position:absolute;text-align:center;width:180px;top:32%;translate:0 -50%;transition:opacity .2s}
+#p1{left:4%} #p2{right:4%}
+.portrait{width:145px;height:145px;position:relative;margin:auto;border-radius:50%;background:linear-gradient(150deg,#fffad8,#ffa32f 36%,#fff1a9 59%,#b0651b 93%);padding:6px;box-shadow:0 5px 0 #6b3016,0 9px 11px #021d2c99,inset 0 0 0 2px #ffed9799}
+.portrait:before{content:"";position:absolute;inset:-9px;border-radius:100%;border:3px solid transparent;transition:.25s}
+.current .portrait:before{border-color:#ffe48c;box-shadow:0 0 18px #ffcf3c,inset 0 0 12px #ffcf3c;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 28px #ffa826,inset 0 0 18px #ffbe24;border-color:#fff6c7}}
+.face{width:100%;height:100%;border-radius:100%;background:linear-gradient(155deg,#ffed9e,#ed8438);box-shadow:inset 0 2px 6px 2px #552b26aa}
+.face svg{width:100%;height:100%}
+#p2 .face{background:linear-gradient(155deg,#d0fcad,#4aa88b)}
+#p0 .face{background:linear-gradient(155deg,#bbeaff,#4ea6d8)}
+.name{font-weight:bold;font-size:24px;letter-spacing:2px;margin-top:16px;text-shadow:0 2px 2px #032322,0 0 8px #06283a}
+.count{display:flex;align-items:center;gap:6px;position:absolute;left:calc(100% - 32px);bottom:-3px;border-radius:21px;background:linear-gradient(#183f40,#092e33);height:40px;padding:0 12px 0 9px;color:#fff6cc;box-shadow:0 3px 5px #00131588,inset 0 1px #fff3;border:2px solid #e8bf77;font:bold 25px/1 Arial}
+#p2 .count{left:auto;right:calc(100% - 32px)}
+.count i{width:17px;height:24px;background:repeating-linear-gradient(45deg,#ffac664d 0 1px,transparent 1px 3px),#e14c36;border:2px solid #fff2d1;border-radius:3px;transform:rotate(-9deg);box-shadow:-2px 1px 0 #ffa67e}
+.count.low{background:#a2391f;color:#fff}
+.role{position:absolute;left:50%;translate:-50%;top:-26px;padding:4px 15px 6px;font-size:19px;font-weight:900;border:2px solid #fff2a0;background:linear-gradient(#ff9443,#cb321f);color:#fff9cb;box-shadow:0 3px 0 #72230b,0 3px 8px #44150a99;border-radius:20px;text-shadow:0 2px #a63d0b}
+.role:empty{display:none}
+#p0{top:auto;bottom:5%;left:10px;translate:0 0;width:155px}
+#p0 .portrait{width:111px;height:111px;padding:5px}
+#p0 .name{margin-top:12px;font-size:21px}
+#wallet{display:flex;justify-content:center;align-items:center;gap:6px;margin:6px auto 0;min-width:107px;width:fit-content;padding:4px 12px 5px;border-radius:20px;font:bold 20px/1.1 Arial;background:#041e24aa;box-shadow:inset 0 2px 3px #0006,0 1px 1px #9fffd855;color:#ffe198}
+.coin{display:inline-grid;place-items:center;font:bold 16px Arial;width:23px;height:23px;border-radius:50%;color:#ffef84;background:linear-gradient(#ed8420,#ffbb29);border:2px solid #ffe883;box-shadow:0 2px 0 #ad511b,inset 0 2px #c36120;text-shadow:0 1px #b96e22}
+#extras{position:absolute;right:2.1%;bottom:6.6%;display:flex;flex-direction:column;gap:19px}
+.extra{display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:bold;gap:7px;color:#ffe5ad;width:112px;height:51px;border:2px solid #d0b676;border-radius:26px;box-shadow:0 4px 0 #032224,0 5px 10px #002c29b0,inset 0 1px 4px #9fffe239;background:linear-gradient(#23605b,#0f3a3c)}
+.extra svg{width:25px;height:25px}
+.extra.on{background:linear-gradient(#ffd95a,#e98828);color:#652506;border-color:#fff2ae}
+#hand{position:absolute;left:50%;bottom:4.8%;height:210px;touch-action:none;transform:translateZ(0)}
+.card{position:relative;flex:none;width:148px;height:208px;color:#20232c;background:linear-gradient(155deg,#fff 12%,#fffdf6 63%,#f6e9d6);border-radius:13px;box-shadow:inset 0 0 0 1.4px #cbbca8,inset 0 0 0 4px #ffffffa3,0 3px 0 #b69d7b,0 8px 13px #08222075,-2px 0 4px #43301e29;text-align:left;overflow:hidden;line-height:1}
+.card.red{color:#df302f}
+.corner{position:absolute;left:6px;top:10px;width:43px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.corner b{font:bold 46px/.95 "Times New Roman","Noto Serif",serif;letter-spacing:-2px;margin-right:2px}
+.corner b.ten{font-size:42px;line-height:44px;letter-spacing:-4px;margin-right:4px}
+.corner svg{width:34px;height:34px}
+.corner .joker{font:bold 23px/.92 Georgia;letter-spacing:0;word-break:break-all;width:22px;text-align:center}
+.pip{width:80px;height:80px;position:absolute;bottom:26px;left:50%;transform:translateX(-50%)}
+.jcard .pip{left:65%;width:88px;bottom:48px}
+.card:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+#hand .card{position:absolute;top:var(--y);left:var(--x);transform:rotate(var(--r));transform-origin:50% 80%;cursor:pointer;transition:translate .14s,filter .14s}
+#hand .card.chosen{translate:0 -29px;box-shadow:0 0 0 3px #ffbd24,0 0 16px #ffb62999,0 8px 8px #001b2080}
+#hand .chosen:after{background:#ffdb4629;box-shadow:inset 0 0 0 3px #ffdf65}
+#hand .drag:after{background:#197d907a}
+@media(hover:hover){#hand .card:hover:not(.chosen):not(.drag){translate:0 -10px}}
+#hand .deal{animation:deal .28s backwards cubic-bezier(.23,.89,.38,1.08);animation-delay:var(--d)}
+@keyframes deal{from{opacity:0;translate:100px 130px;rotate:12deg}}
+#actions{position:absolute;left:50%;translate:-50%;display:flex;gap:24px;align-items:center;justify-content:center;bottom:calc(4.8% + 278px);white-space:nowrap}
+#prompt{position:absolute;bottom:calc(100% + 20px);color:#fff3c3;font-size:23px;line-height:32px;text-align:center;font-weight:bold;letter-spacing:2px;text-shadow:0 2px 3px #022523;display:flex;align-items:center;gap:12px}
+#prompt:before,#prompt:after{content:"";width:70px;height:8px;background:linear-gradient(90deg,transparent,#f8db89) left center/64px 2px no-repeat,linear-gradient(45deg,transparent 24%,#f8db89 25% 75%,transparent 76%) right center/8px 8px no-repeat;clip-path:polygon(0 37%,88% 37%,94% 0,100% 50%,94% 100%,88% 63%,0 63%)}
+#prompt:after{transform:scaleX(-1)}
+.act{position:relative;min-width:148px;height:65px;padding:0 28px 3px;border-radius:35px;border:2px solid #ffeda3;font-size:28px;letter-spacing:1px;font-weight:900;color:#80350e;text-shadow:0 1.5px #fff1a5;background:linear-gradient(#fff5a3,#ffdb58 28%,#ffc234 53%,#ffa522 55%,#ffbf37 94%);box-shadow:inset 0 0 0 3px #ffbb2a,inset 0 -4px 4px #ec7a00,0 4px 0 #c5550b,0 7px 0 #843607,0 11px 14px #00151299}
+.act:before{content:"";position:absolute;inset:3px 13px auto;height:25%;border-radius:55px 55px 45% 45%;background:linear-gradient(#fff9,#fff0);pointer-events:none}
+.act.blue{color:#fff;text-shadow:0 2px 1px #095089;border-color:#bafaff;background:linear-gradient(#7df2ff,#3acbfa 36%,#1cb2f5 53%,#1193e7 55%,#28b3f2);box-shadow:inset 0 0 0 3px #45ceff,inset 0 -3px 4px #1a7bde,0 4px 0 #0f66b7,0 7px 0 #084579,0 11px 14px #00151299}
+.act.primary{min-width:183px}
+.move{position:absolute;top:32.7%;translate:-50% -50%;pointer-events:none;text-align:center}
+#m1{left:29%} #m2{left:71%} #m0{left:50%;top:50%}
+.say,.call{display:inline-block;white-space:nowrap;border-radius:40px;background:#032b32aa;padding:8px 24px;font-weight:900;font-size:24px;letter-spacing:2px;color:#ffedba;text-shadow:0 2px #071e24;box-shadow:0 1px 0 #9cfff844}
+.call{background:linear-gradient(#fffde9,#ffdf9b);color:#864116;text-shadow:0 1px #fff;font-size:27px;border:2px solid #fff3bf;box-shadow:0 4px 8px #02272777}
+.move.pop{animation:pop .24s cubic-bezier(.15,.8,.4,1.38)}
+@keyframes pop{from{scale:.55;opacity:.1}}
+.stack{position:relative;margin:auto;display:flex;justify-content:center}
+.small{display:block;position:relative;flex:none;width:67px;height:93px;overflow:visible}
+.small .card{transform-origin:top left;transform:scale(.45);box-shadow:inset 0 0 0 1.7px #ab967b,0 4px 0 #b59672,0 9px 15px #00161966,-3px 0 5px #50362038}
+.small .corner b{font-size:52px}
+.small .corner b.ten{font-size:46px;line-height:50px}
+.small .corner .joker{font-size:24px}
+.small .corner svg{width:39px;height:39px}
+.small .corner{left:8px;width:49px}
+.combo{position:absolute;top:calc(100% + 8px);left:50%;translate:-50%;text-shadow:0 2px #013530;font-weight:bold;font-size:19px;white-space:nowrap}
+#toast{position:absolute;top:44%;left:50%;translate:-50% -50%;padding:12px 28px;background:#061e28f2;border:1.5px solid #d9bd7b;color:#fff4cb;border-radius:40px;box-shadow:0 6px 16px #08151555;font-size:23px;z-index:4;pointer-events:none;animation:pop .18s;white-space:nowrap}
+#toast:empty,[hidden]{display:none!important}
+#fx{position:absolute;top:39%;left:50%;translate:-50% -50%;z-index:3;pointer-events:none;white-space:nowrap;text-align:center}
+#fx strong{display:block;animation:boom 1.1s both;color:#fff0a5;text-shadow:0 4px 0 #da6626,0 7px 0 #873026,0 0 34px #ff9622;font-size:67px;transform:skew(-9deg)}
+@keyframes boom{0%{scale:2.1;opacity:0}20%,74%{scale:1;opacity:1}100%{scale:1.2;opacity:0;translate:0 -35px}}
+#veil{position:absolute;inset:0;background:#031320b8;backdrop-filter:blur(6px);display:grid;place-items:center;z-index:10}
+#panel{position:relative;width:670px;text-align:center;border-radius:34px;padding:35px 39px 43px;background:linear-gradient(157deg,#185759,#07363e 80%);border:4px solid #fbd584;box-shadow:0 10px 0 #79451e,inset 0 0 0 5px #063037,inset 0 0 0 6px #ffe29566,0 30px 75px #0007;animation:pop .2s}
+#panel h1{font-size:41px;color:#ffdf88;text-shadow:0 4px #52240c;margin:0 0 19px}
+#panel p{font-size:22px;line-height:1.6;margin:13px auto}
+#panel h3{color:#fbd381;font-size:24px;margin:18px 0 4px}
+#panel .tool{position:absolute;right:18px;top:18px;width:44px;height:44px;font-size:30px;line-height:1}
+#panel .act{margin:20px 7px 0}
+#panel .num{color:#ffdd6f;font:bold 56px Georgia}
+#panel .rules{text-align:left;max-height:500px;overflow:auto;padding:0 14px;scrollbar-color:#d3bb77 #083239}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;background:#001c245c;padding:14px 8px;margin:7px 0;border-radius:10px;font-size:22px}
+.row.me{background:#f6be3d23;color:#ffe088}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001s!important;animation-delay:0s!important;transition:none!important}}
+</style>
+<style>
+.tall #brand{scale:.78;transform-origin:top left;top:22px;left:20px}
+.tall #toolbar{top:26px;right:23px}
+.tall #kitty{top:113px}
+.tall #stats{top:222px}
+.tall .player:not(#p0){top:23%;width:152px}
+.tall #p1{left:3%}.tall #p2{right:3%}
+.tall .portrait{width:121px;height:121px}
+.tall #crest{top:36%}
+.tall .move{top:35%}
+.tall #m1{left:25%}.tall #m2{left:75%}
+.tall #m0{top:47%}
+.tall #p0{bottom:23px;left:28px;width:300px;display:grid;grid-template-columns:115px 1fr;align-items:center}
+.tall #p0 .portrait{grid-row:1/3;width:94px;height:94px}
+.tall #p0 .name{margin:0;font-size:24px}
+.tall #wallet{margin:0 auto;font-size:22px}
+.tall #extras{bottom:40px;right:35px;flex-direction:row}
+.tall .extra{height:60px;width:139px;font-size:24px}
+.tall #hand{bottom:155px;height:329px}
+.tall #actions{bottom:548px;gap:18px}
+.tall #prompt{font-size:26px}
+.tall .act{height:72px}
+.tall #panel .rules{max-height:770px}
+.tall #hand .card.chosen{translate:0 -21px}
+.short #p1,.short #p2{top:31%}
+.short #hand{bottom:3.4%}
+.short #actions{bottom:255px}
+.short #crest{top:36%}
+.short #m0{top:48%}
+</style>
+</head>
+<body>
+<main id="game">
+<div id="land"></div><div id="table"></div>
+<div id="brand"><svg viewBox="0 0 90 90">
+<g transform="translate(15 12) rotate(-23 30 34)"><rect width="50" height="65" rx="6" fill="#fff9db" stroke="#824525" stroke-width="3"/><path fill="#1d2537" d="M14 6Q-5 23 13 19L10 24H18L15 19Q32 23 14 6"/></g>
+<g transform="translate(28 12) rotate(12 22 30)"><rect width="48" height="64" rx="6" fill="#fff8dd" stroke="#98481c" stroke-width="3"/><path fill="#e33425" d="M23 50C22 45 -1 32 8 22Q15 14 23 24Q30 14 38 22C46 32 28 45 23 50"/></g>
+<path d="M20 17L13 3L29 11L39 0L47 14L64 9L53 25Z" fill="#ffb529" stroke="#fff097" stroke-width="2"/><path d="M39 7L42 13L37 17L34 12Z" fill="#ef4529"/></svg><b data-t="欢乐斗地主">欢乐斗地主</b></div>
+<div id="toolbar"></div>
+<div id="kitty"></div>
+<div id="stats"><span>底分 <b id="base">1</b></span><i></i><span>倍数 <b id="mult">×1</b></span></div>
+<div id="crest"><svg viewBox="0 0 360 160" fill="currentColor"><path d="M155 34L148 8L166 20L180 3L194 20L212 8L205 34ZM157 38H203V42H157Z"/><circle cx="148" cy="7" r="4"/><circle cx="180" cy="4" r="4"/><circle cx="212" cy="7" r="4"/>
+<g id="leaf"><path d="M161 135Q41 140 39 41Q39 138 161 135M148 24L52 30L135 29Z"/><path d="M43 64Q46 41 66 31Q63 51 43 64M40 69Q19 56 19 36Q37 44 40 69M50 90Q46 65 73 51Q71 72 50 90M48 93Q18 87 9 64Q34 67 48 93M66 111Q57 89 78 71Q82 94 66 111M68 116Q34 117 20 95Q46 94 68 116M92 127Q69 114 88 92Q98 107 92 127M94 131Q62 146 43 125Q65 117 94 131M125 133Q99 128 101 106Q121 112 125 133M128 137Q105 158 78 145Q100 132 128 137"/></g>
+<use href="#leaf" transform="translate(360 0) scale(-1 1)"/><path d="M180 123L190 136L180 149L170 136ZM153 131L163 136L153 141ZM207 131L197 136L207 141Z"/></svg><span>经典场</span></div>
+<div id="players"></div>
+<div id="m0" class="move"></div><div id="m1" class="move"></div><div id="m2" class="move"></div>
+<div id="actions"></div><div id="hand" aria-label="我的手牌"></div>
+<div id="extras"></div>
+<div id="toast" role="status"></div><div id="fx"></div>
+<div id="veil" hidden><section id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle"></section></div>
+</main>
+<script>
+"use strict";
+const $=s=>document.getElementById(s),game=$('game'),seq=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const icons={
+sound:'<path d="M3 10v12h6l8 6V4l-8 6Z" fill="currentColor"/><path d="M22 10q6 6 0 12M26 6q10 10 0 20"/>',
+mute:'<path d="M3 10v12h6l8 6V4l-8 6Z" fill="currentColor"/><path d="M22 12l8 8m0-8l-8 8"/>',
+help:'<path stroke-width="3.7" d="M9 10C10 1 25 2 23 11C22 16 16 15 16 20"/><circle cx="16" cy="26" r="2.3" stroke="none" fill="currentColor"/>',
+full:'<path d="M4 12V5h8m8 0h8v7m0 8v7h-8m-8 0H4v-7"/>',
+exit:'<path d="M12 4v8H4m16-8v8h8m0 8h-8v8m-8 0v-8H4"/>',
+score:'<path d="M9 4h14v8q0 8-7 8t-7-8ZM9 7H3q0 10 9 10m11-10h6q0 10-9 10m-4 3v7m-6 1h12"/>',
+sort:'<path d="M8 22V5h14v22H8Zm-4-9l-3 1 3 13m22-15 4 2-4 13"/><path d="M12 10h6m-6 5h5"/>',
+auto:'<rect x="3" y="9" width="26" height="18" rx="6"/><path d="M16 8V4M10 16v3m12-3v3M12 23h8"/><circle cx="16" cy="3" r="1"/>'
+};
+function icon(k){return '<svg viewBox="0 0 32 32" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.7" fill="none">'+icons[k]+'</svg>'}
+function scene(){
+let seed=7129;const random=()=>((seed=(seed*16807)%2147483647)/2147483647);
+const mountains=(y,c)=>{let d='M-60 '+y;for(let x=-40;x<1540;x+=40){let v=y+(random()-.45)*56+Math.sin(x/61)*21;d+='l0 0 L'+(x-15)+' '+(v-6)+' L'+x+' '+v}return '<path fill="'+c+'" d="'+d+'V550H-60Z"/>'};
+const roof=(x,y,w)=>'<g transform="translate('+x+' '+y+') scale('+w+')" fill="#182841"><path d="M-25 0H25L24 24H-24ZM0 -19Q39 2 56 -6Q44 8 29 9H-29Q-44 8-56 -6Q-39 2 0 -19Z"/>'+seq(5,i=>'<rect x="'+(i*9-20)+'" y="10" width="4" height="7" fill="#ffd387"/>')+'</g>';
+$('land').innerHTML='<svg preserveAspectRatio="none" viewBox="0 0 1440 830"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#10223e"/><stop offset=".11" stop-color="#345483"/><stop offset=".23" stop-color="#976e8b"/><stop offset=".37" stop-color="#f4ab74"/><stop offset=".6" stop-color="#526981"/></linearGradient><radialGradient id="halo"><stop stop-color="#fff0ac" stop-opacity=".68"/><stop offset="1" stop-color="#ffc986" stop-opacity="0"/></radialGradient><linearGradient id="moon" x2="0" y2="1"><stop stop-color="#fffbd4"/><stop offset="1" stop-color="#ffca76"/></linearGradient></defs><rect width="1440" height="830" fill="url(#sky)"/><circle cx="420" cy="120" r="184" fill="url(#halo)"/><circle cx="420" cy="120" r="58" fill="url(#moon)"/>'+
+seq(110,i=>'<circle cx="'+random()*1440+'" cy="'+random()*160+'" r="'+(random()*1.45+.2)+'" fill="#fff5ce" opacity="'+(random()*.8+.2)+'"/>')+
+'<g fill="#ffddad" opacity=".46"><path d="M160 136Q292 123 350 126Q384 109 430 121L538 126L389 130ZM800 90L995 82Q1030 66 1077 80L1221 83ZM370 154Q455 137 512 144L600 148Z"/></g>'+
+mountains(179,'#736188')+mountains(214,'#42476a')+
+'<path d="M1046 122L1050 63L1054 122Z" fill="#172645"/>'+seq(4,i=>roof(1050,109+i*21,.66+i*.14))+
+mountains(252,'#233956')+seq(68,i=>{let x=random()*1440,y=225+Math.cos(x/60)*22;return '<path transform="translate('+x+' '+y+') scale('+(random()*.95+.4)+')" d="M0 -62L-14 -30L-8 -32L-20 -9L-11 -11L-28 15L-4 9V41H4V9L28 15L11 -11L20 -9L8 -32L14 -30Z" fill="#152e47"/>'})+
+mountains(291,'#102c40')+'</svg>'+seq(40,i=>'<i class="spark" style="left:'+random()*100+'%;top:'+random()*31+'%;animation-duration:'+(1.4+random()*3)+'s"></i>');
+let arc='M-100 500C-100 35 1540 35 1540 500V1070H-100Z';
+$('table').innerHTML='<svg viewBox="0 0 1440 830" preserveAspectRatio="none"><defs><radialGradient id="felt" cx=".5" cy=".33" r=".625"><stop stop-color="#208e73"/><stop offset=".4" stop-color="#0c7663"/><stop offset=".74" stop-color="#07534c"/><stop offset="1" stop-color="#032d33"/></radialGradient><linearGradient id="brass"><stop stop-color="#bc6e29"/><stop offset=".16" stop-color="#ffdf81"/><stop offset=".29" stop-color="#f4ad42"/><stop offset=".47" stop-color="#fff5af"/><stop offset=".68" stop-color="#d9872b"/><stop offset=".88" stop-color="#ffe5a2"/><stop offset="1" stop-color="#b65f28"/></linearGradient><linearGradient id="wood" x2="0" y2=".38"><stop stop-color="#5b251d"/><stop offset=".45" stop-color="#a85332"/><stop offset=".8" stop-color="#71351f"/><stop offset="1" stop-color="#391911"/></linearGradient><pattern id="weave" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0L5 5M5 0L0 5" opacity=".048" stroke="#e1ffab" stroke-width=".9"/></pattern><filter id="grain"><feTurbulence baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/></filter><path id="rim" d="'+arc+'"/></defs>'+
+[['#200e1a',66],['url(#brass)',60],['#5e2017',51],['url(#wood)',46],['#efae62',34],['url(#wood)',32],['#331714',21],['url(#brass)',17],['#4d2418',5]].map(([c,w])=>'<use href="#rim" stroke="'+c+'" stroke-width="'+w+'"/>').join('')+
+'<use href="#rim" fill="url(#felt)"/><use href="#rim" fill="url(#weave)"/><use href="#rim" fill="none" stroke="#001b24" stroke-opacity=".42" transform="translate(0 5)" stroke-width="10"/><g fill="none" stroke="#fae39d" opacity=".48"><use href="#rim" transform="translate(0 34)" stroke-width="2"/><use href="#rim" transform="translate(0 43)" stroke-dasharray="4 7" stroke-width="2"/></g><rect width="100%" height="100%" filter="url(#grain)" opacity=".054"/></svg>';
+}
+
+const names=['我','虎小宝','团团'];
+function avatar(n){
+const duo=d=>d+'<g transform="translate(140 0) scale(-1 1)">'+d+'</g>';
+const eye=(x,y)=>'<g transform="translate('+x+' '+y+')"><ellipse rx="9" ry="12" fill="#301d24"/><path d="M-6 5Q0 7 6 4Q0 16-6 5" fill="#af6640"/><circle cx="-3" cy="-5" r="3.7" fill="white"/><circle cx="4" cy="2" r="1.6" fill="#ffe6b8"/></g>';
+let head=[
+duo('<path d="M37 52C-1 -31 44 -49 58 45" fill="white" stroke="#ae7380" stroke-width="3"/><path d="M42 47C14 -21 43 -29 52 43" fill="#ffafa9"/>'),
+duo('<circle cx="24" cy="31" r="24" fill="#ed8e27" stroke="#713823" stroke-width="3"/><circle cx="25" cy="33" r="16" fill="#743321"/><circle cx="27" cy="37" r="12" fill="#ffa178"/>'),
+duo('<circle cx="27" cy="30" r="24" fill="#212735" stroke="#171321" stroke-width="3"/><circle cx="28" cy="34" r="15" fill="#4f4350"/><path d="M10 27Q12 13 29 12" fill="none" stroke="#636477" stroke-width="4" stroke-linecap="round"/>')
+][n];
+return '<svg viewBox="0 0 140 140"><defs><radialGradient id="fur'+n+'" cx=".45" cy=".35" r=".66"><stop stop-color="'+(n===1?'#ffe17e':'#ffffff')+'"/><stop offset=".72" stop-color="'+(n===1?'#ffb236':'#fff8e9')+'"/><stop offset="1" stop-color="'+(n===1?'#e77723':'#e8bfa5')+'"/></radialGradient></defs>'+
+'<path d="M26 122Q34 92 70 92Q106 92 114 122Q70 158 26 122" fill="'+['#eb6788','#db3430','#137671'][n]+'"/><path d="M32 114Q70 142 108 114L112 120Q70 149 28 120Z" fill="'+['#ffb2b8','#ff9640','#66d690'][n]+'"/>'+
+head+'<path d="M9 79C9 49 26 17 70 17C114 17 131 49 131 79C131 110 99 119 70 119C41 119 9 110 9 79" stroke="'+['#864856','#723318','#35252a'][n]+'" stroke-width="3" fill="url(#fur'+n+')"/>'+
+(n===1?'<path d="M14 29M52 21Q56 46 61 29L60 19L66 18Q71 67 76 18L81 19Q82 52 90 21Z" fill="#7d381e"/>'+duo('<path d="M12 61Q53 69 15 52ZM10 79Q42 76 10 69" fill="#803e20"/>')+'<path d="M15 90Q21 74 44 86Q70 70 96 86Q118 74 125 90Q119 117 70 117Q22 117 15 90" fill="#fff3ce"/>':'')+
+(n===2?duo('<path d="M25 61C44 31 65 52 60 68Q49 93 31 85Q16 79 25 61" fill="#292834"/>')+'<path d="M86 20Q95 0 121 -2Q114 16 86 20" fill="#8ccc42" stroke="#326632" stroke-width="2"/><path d="M86 20Q85 -4 64 -5Q63 14 86 20" fill="#c7e859" stroke="#326632" stroke-width="2"/>':'')+
+(n===0?'<path d="M49 28Q74 6 88 19L70 21L76 26" fill="white"/>':'')+
+duo('<ellipse cx="30" cy="86" rx="12" ry="6.5" fill="#ff7d77" opacity=".63"/><path d="M26 84l-2 4m8-4l-2 4" stroke="#fff3d0" opacity=".84" stroke-width="2" stroke-linecap="round"/>')+
+eye(46,67)+(n?eye(94,67):'<path d="M85 69Q94 58 103 67" stroke="#412431" fill="none" stroke-width="5" stroke-linecap="round"/>')+
+'<path d="M59 90Q70 85 81 90Q78 104 70 103Q61 103 59 90" fill="#562431"/><path d="M63 96Q70 91 77 96Q70 107 63 96" fill="#ff8276"/><path d="M55 87Q61 96 70 86Q79 96 85 87M70 80V87" fill="none" stroke="#562431" stroke-width="3" stroke-linecap="round"/><path d="M63 78Q70 73 77 78Q77 82 70 84Q63 82 63 78" fill="'+(n===0?'#e88484':'#442327')+'"/><path d="M67 78H70" stroke="white" stroke-linecap="round"/>'+
+(n===1?duo('<path d="M28 93L3 89M28 97L7 103" fill="none" stroke="#5d3219" stroke-width="2.4" stroke-linecap="round"/>'):'')+
+'<circle cx="70" cy="127" r="9" fill="#ffbc29" stroke="#ac561c" stroke-width="2"/><path d="M65 124Q68 120 73 122" stroke="#ffffbb" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M70 127v8" stroke="#bb6512" stroke-width="2"/></svg>'
+}
+function ui(){
+$('players').innerHTML=seq(3,n=>'<div id="p'+n+'" class="player"><div class="portrait"><div class="face">'+avatar(n)+'</div><div class="role" id="role'+n+'"></div>'+(n?'<div class="count" id="count'+n+'"></div>':'')+'</div><div class="name">'+names[n]+'</div>'+(n?'':'<div id="wallet"><i class="coin">★</i><span id="money"></span></div>')+'</div>');
+$('toolbar').innerHTML=[['score','战绩'],['help','玩法说明'],['sound','音效'],['full','全屏']].map(([k,t])=>'<button type="button" class="tool" id="'+k+'" title="'+t+'" aria-label="'+t+'">'+icon(k)+'</button>').join('');
+$('extras').innerHTML='<button class="extra" id="sort">'+icon('sort')+'理牌</button><button class="extra" id="auto">'+icon('auto')+'托管</button>';
+}
+const suits=['黑桃','红桃','梅花','方块'],labels='0 1 2 3 4 5 6 7 8 9 10 J Q K A 2 小王 大王'.split(' ');
+const R=c=>3+Math.floor(c/4)+(c===53?1:0);
+const face=c=>R(c)>15?labels[R(c)]:suits[c%4]+labels[R(c)];
+const paths=['M50 2C40 21 5 37 5 60C5 83 32 91 46 72Q44 88 31 98H69Q56 88 54 72C68 91 95 83 95 60C95 37 60 21 50 2','M50 97C45 84 3 57 3 30C3 4 35 -5 50 18C65 -5 97 4 97 30C97 57 55 84 50 97','M32 44C13 16 36 3 50 3C64 3 87 16 68 44C100 34 106 78 80 83Q60 87 54 70Q54 88 69 98H31Q46 88 46 70Q40 87 20 83C-6 78 0 34 32 44','M50 1Q72 32 93 50Q72 68 50 99Q28 68 7 50Q28 32 50 1','M15 50Q10 9 45 33Q42 10 67 5Q58 13 68 29Q90 12 94 37Q83 28 78 53Q55 44 15 50M23 54Q55 49 76 57C76 103 27 106 23 54M31 63L44 67L37 72ZM67 63L54 67L61 72ZM34 77Q50 95 66 77Q50 81 34 77'];
+const symbol=s=>'<svg viewBox="0 0 100 100" fill="currentColor"><path fill-rule="evenodd" d="'+paths[s]+'"/></svg>';
+function card(c,small=false){
+let r=R(c),j=r>=16,s=j?4:c%4;
+let html='<div class="card'+(c%2?' red':'')+(j?' jcard':'')+'" data-c="'+c+'" aria-label="'+face(c)+'"><div class="corner"><b class="'+(j?'joker':r===10?'ten':'')+'">'+(j?'JOKER':labels[r])+'</b>'+symbol(s)+'</div><div class="pip">'+symbol(s)+'</div></div>';
+return small?'<div class="small">'+html+'</div>':html
+}
+const back='<div class="back"><svg viewBox="0 0 50 64" fill="#ffe0a3"><path stroke="#ffda90" stroke-width="1.6" fill="#b92c20" d="M25 2L48 32L25 62L2 32Z"/><path d="M25 12L28 28L40 32L28 36L25 52L22 36L10 32L22 28Z"/><circle cx="25" cy="32" r="6" stroke="#ffefc4" fill="#dd4c24"/><circle cx="25" cy="32" r="3"/></svg></div>';
+
+// 牌点按 3 到大王排列。每种组合保留一个花色实例，手动选择时直接验证所选牌。
+const title={one:'单张',pair:'对子',three:'三张',trio1:'三带一',trio2:'三带二',run:'顺子',pairs:'连对',plane:'飞机',wing1:'飞机带单',wing2:'飞机带对',four1:'四带二',four2:'四带两对',bomb:'炸弹',rocket:'王炸'};
+const ranks=Array.from({length:15},(_,i)=>i+3),desc=(a,b)=>b-a;
+const pow=m=>m.t==='rocket'?2:m.t==='bomb'?1:0;
+function beats(m,last){
+if(!m)return false;
+if(!last)return true;
+if(pow(m)!==pow(last))return pow(m)>pow(last);
+return m.t===last.t&&m.c.length===last.c.length&&m.h>last.h
+}
+function groups(hand){
+let g=Array.from({length:18},()=>[]);
+for(let c of hand)g[R(c)].push(c);
+return g
+}
+function moves(hand,last=null,exact=false){
+let g=groups(hand),n=hand.length,out=[],seen=new Set();
+const can=(t,len)=>len<=n&&(!exact||n===len)&&(!last||t==='rocket'||t==='bomb'||(last.t===t&&last.c.length===len));
+function put(t,h,c){
+const m={t,h,c};
+if(!beats(m,last))return;
+const key=t+'/'+h+'/'+c.map(R).join(',');
+if(seen.has(key))return;
+seen.add(key);out.push(m)
+}
+function wings(t,h,core,num,size){
+if(!can(t,core.length+num*size))return;
+let options=ranks.filter(r=>g[r].length>=size&&!core.some(c=>R(c)===r));
+function visit(i,left,extra){
+if(!left){put(t,h,core.concat(extra));return}
+for(let j=i;j<options.length;j++){
+let a=g[options[j]];
+for(let k=1;k<=Math.min(left,size===1?Math.min(2,a.length):1);k++)
+visit(j+1,left-k,extra.concat(a.slice(0,k*size)))
+}
+}
+visit(0,num,[])
+}
+for(let r of ranks){
+let a=g[r],l=a.length;
+if(!l)continue;
+for(let k=1;k<=Math.min(l,3);k++){
+let t=['','one','pair','three'][k];
+if(can(t,k))put(t,r,a.slice(0,k))
+}
+if(l===4){
+if(can('bomb',4))put('bomb',r,a);
+wings('four1',r,a,2,1);wings('four2',r,a,2,2)
+}
+if(l>=3){wings('trio1',r,a.slice(0,3),1,1);wings('trio2',r,a.slice(0,3),1,2)}
+for(let k=1;k<=Math.min(l,3);k++){
+let core=[];
+for(let h=r;h<=14&&g[h].length>=k;h++){
+core=g[h].slice(0,k).concat(core);
+let width=h-r+1,t=['','run','pairs','plane'][k];
+if(width<[0,5,3,2][k])continue;
+if(can(t,core.length))put(t,h,core);
+if(k===3){wings('wing1',h,core,width,1);wings('wing2',h,core,width,2)}
+}
+}
+}
+if(g[16].length&&g[17].length&&can('rocket',2))put('rocket',17,[53,52]);
+return out
+}
+function classify(cards,last=null){
+if(!cards.length)return null;
+let all=moves(cards,last,true);
+return all.find(m=>m.t==='plane')||all[0]||null
+}
+function bidValue(hand){
+const g=groups(hand);
+let value=g[17].length*2+g[16].length*1.35+g[15].length*1.05+g[14].length*.5+g[13].length*.17;
+if(g[16].length&&g[17].length)value+=1.65;
+for(let r of ranks)if(g[r].length===4)value+=2.7;
+return value>6.1?3:value>4.75?2:value>3.6?1:0
+}
+function without(hand,cards){return hand.filter(c=>!cards.includes(c))}
+function orderMoves(hand,last,urgent=false){
+let g=groups(hand),set=moves(hand,last);
+function price(m){
+let bomb=pow(m),count=m.c.length;
+if(count===hand.length)return -1000+bomb;
+let cost=m.h+(m.h>=15?2:0)+bomb*52;
+let used=Array(18).fill(0);for(let c of m.c)used[R(c)]++;
+for(let r of ranks){
+let k=used[r];if(!k)continue;
+if(k<g[r].length)cost+=g[r].length===4?43:g[r].length===3?9:4;
+if(g[16].length&&g[17].length&&r>15&&!bomb)cost+=26;
+if(r!==m.h)cost+=r*.14+Math.max(0,r-12)*2
+}
+if(!last){
+cost-=count*3.35;
+if(count>=5)cost-=3;
+if(m.t.startsWith('four'))cost+=24;
+if(urgent&&count===1)cost+=50-m.h*2;
+}else if(urgent&&m.t==='one')cost-=m.h*2;
+if(hand.length<=10&&classify(without(hand,m.c)))cost-=last?30:49;
+return cost
+}
+return set.map(m=>[m,price(m)]).sort((a,b)=>a[1]-b[1]).map(a=>a[0])
+}
+function decision(s){
+let {turn:p,last,owner,lord,hands}=s,hand=hands[p],ally=p!==lord&&owner!==lord;
+const foe=i=>p===lord?i!==p:i===lord;
+let close=hands.some((h,i)=>foe(i)&&h.length<=2),next=(p+1)%3;
+let urgent=foe(next)&&hands[next].length===1;
+let m=orderMoves(hand,last,urgent)[0];
+if(!m)return null;
+if(hand.length===m.c.length)return m;
+if(last){
+if(ally&&(hands[owner].length<=3||last.h>=11||m.h>=14||pow(m)||last.c.length>2))return null;
+if(pow(m)&&!close&&hands[owner].length>4&&hand.length>8&&!classify(without(hand,m.c)))return null;
+if(!close&&!pow(m)&&hand.length>7&&hand.some(c=>R(c)===16)&&hand.some(c=>R(c)===17)&&m.h>=16)return null;
+if(!close&&!pow(m)&&hand.length>7&&m.c.some(c=>hand.filter(v=>R(v)===R(c)).length===4))return null
+}
+if(!last&&p!==lord&&next!==lord&&hands[next].length===1){
+let one=hand.filter(c=>R(c)<14).sort((a,b)=>a-b)[0];if(one!==undefined)return classify([one])
+}
+return m
+}
+function fresh(starter,random=Math.random){
+let deck=Array.from({length:54},(_,i)=>i);
+for(let i=53;i>0;i--){let j=Math.floor(random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+return {hands:[0,17,34].map(i=>deck.slice(i,i+17).sort(desc)),kitty:deck.slice(51),turn:starter,stage:'bid',bid:0,bidder:-1,bids:0,lord:-1,base:1,mult:1,owner:-1,last:null,passed:0,shown:[null,null,null],plays:[0,0,0],bombs:0,spring:'',winner:-1}
+}
+function bidding(s,b){
+if(s.stage!=='bid'||!Number.isInteger(b)||b<0||b>3||(b&&b<=s.bid))return false;
+let p=s.turn;
+s.shown[p]=b?b+' 分':'不叫';s.bids++;
+if(b){s.bid=s.base=b;s.bidder=p}
+if(b===3||s.bids===3){
+if(!s.bid)s.stage='redo';
+else{
+s.lord=s.turn=s.bidder;s.stage='play';
+s.hands[s.lord].push(...s.kitty);s.hands[s.lord].sort(desc);s.shown.fill(null)
+}
+}else s.turn=(p+1)%3;
+return true
+}
+function step(s,move){
+if(s.stage!=='play')return false;
+let p=s.turn;
+if(!move){
+if(!s.last)return false;
+s.shown[p]='不出';s.passed++;
+if(s.passed===2){s.last=null;s.passed=0}
+}else{
+if(!beats(move,s.last)||move.c.some(c=>!s.hands[p].includes(c)))return false;
+s.last=move;s.owner=p;s.shown[p]=move;s.passed=0;s.plays[p]++;
+s.hands[p]=without(s.hands[p],move.c);
+if(pow(move)){s.mult*=2;s.bombs++}
+if(s.hands[p].length===0){
+s.stage='end';s.winner=p;
+if(p===s.lord&&s.plays.reduce((a,b)=>a+b)===s.plays[p])s.spring='春天';
+if(p!==s.lord&&s.plays[s.lord]===1)s.spring='反春';
+if(s.spring)s.mult*=2;
+return true
+}
+}
+s.turn=(p+1)%3;
+s.shown[s.turn]=null;
+return true
+}
+function gains(s){
+let val=s.base*s.mult*(s.winner===s.lord?1:-1);
+return s.hands.map((h,i)=>i===s.lord?val*2:-val)
+}
+
+const defaults={money:1000,games:0,wins:0,best:0,sound:true};
+let user={...defaults};
+try{Object.assign(user,JSON.parse(localStorage.getItem('happyCards1')||'{}'))}catch{}
+function save(){try{localStorage.setItem('happyCards1',JSON.stringify(user))}catch{}}
+let audio,master,noise;
+function unlock(){
+if(!user.sound)return;
+try{
+if(!audio){
+audio=new (window.AudioContext||window.webkitAudioContext)();
+master=audio.createGain();master.gain.value=.62;master.connect(audio.destination);
+noise=audio.createBuffer(1,audio.sampleRate,audio.sampleRate);
+let a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+}
+if(audio.state==='suspended')audio.resume().catch(()=>{});
+}catch{}
+}
+function fx(name){
+if(!user.sound||!audio||!master)return;
+function synth(t,f,to,duration,vol,type='sine'){
+let start=audio.currentTime+t,g=audio.createGain(),s,filter;
+if(type==='noise'){
+s=audio.createBufferSource();s.buffer=noise;filter=audio.createBiquadFilter();filter.type='bandpass';filter.Q.value=.72;s.connect(filter);filter.connect(g)
+}else{s=audio.createOscillator();s.type=type;s.connect(g)}
+let hz=(filter||s).frequency;hz.setValueAtTime(f,start);hz.exponentialRampToValueAtTime(to,start+duration);
+g.gain.setValueAtTime(.0001,start);g.gain.linearRampToValueAtTime(vol,start+.006);g.gain.exponentialRampToValueAtTime(.0001,start+duration);
+g.connect(master);s.start(start);s.stop(start+duration+.01);s.onended=()=>{s.disconnect();g.disconnect();if(filter)filter.disconnect()}
+}
+const cardSound=(t,v)=>{synth(t,2200,8500,.105,v,'noise');synth(t+.025,850,180,.064,v*.45,'triangle');synth(t+.036,6800,2400,.07,v*.6,'noise')};
+switch(name){
+case 'deal':for(let i=0;i<12;i++)cardSound(.043*i,.22);break;
+case 'card':cardSound(0,.44);synth(.025,245,61,.155,.34);break;
+case 'pick':synth(0,740,1080,.067,.12);synth(.006,4400,2100,.04,.12,'noise');break;
+case 'pass':synth(0,480,210,.16,.16,'triangle');break;
+case 'bomb':synth(0,480,50,.49,.65,'triangle');synth(.03,1800,68,.88,.96,'noise');synth(.05,110,29,.78,.62);break;
+case 'sweep':cardSound(0,.26);synth(.01,300,1900,.32,.19,'triangle');synth(0,950,5200,.42,.29,'noise');break;
+case 'win':case 'lord':for(let i=0;i<(name==='win'?8:3);i++){let t=i*.065,f=1720+Math.random()*390;synth(t,f,f,.23,.14);synth(t+.017,f*1.42,f*1.4,.18,.065)}break;
+case 'lose':synth(0,330,111,.48,.25,'triangle');synth(.12,194,76,.4,.17);break;
+default:synth(0,570,320,.075,.17);synth(.02,1300,870,.06,.09)
+}
+}
+let S,tall=false,W=1440,H=840,scale=1,sortByGroup=false,trust=false,starter=0;
+let chosen=new Set(),drag=null,timer=0,toastTimer=0,hints=[],hintIndex=0,paused=false,modal='',busy=false;
+function toast(text){
+clearTimeout(toastTimer);$('toast').textContent=text;
+toastTimer=setTimeout(()=>$('toast').textContent='',1550)
+}
+function flourish(text){$('fx').innerHTML='<strong>'+text+'</strong>'}
+function resize(){
+if(!innerWidth||!innerHeight)return;
+const ratio=innerWidth/innerHeight;tall=ratio<1.09;
+W=tall?760:1440;H=tall?Math.max(1160,Math.min(1810,760/ratio)):Math.max(760,Math.min(1160,1440/ratio));
+scale=Math.min(innerWidth/W,innerHeight/H);
+game.style.cssText='width:'+W+'px;height:'+H+'px;transform:translate(-50%,-50%) scale('+scale+')';
+game.classList.toggle('tall',tall);game.classList.toggle('short',!tall&&H<804);
+if(tall){
+$('land').style.cssText='width:140%;height:67%;left:-20%';
+$('table').style.cssText='top:66px';
+$('m0').style.top=(H-735)+'px';
+$('crest').style.top=(H-760)*.77+'px';
+}else{
+$('land').style.cssText=$('table').style.cssText='';
+$('m0').style.top=(H-(H<804?385:440))+'px';$('crest').style.top='';
+}
+if(S){renderHand();renderMoves()}
+}
+function renderHand(deal=false){
+drag=null;
+let hand=S.hands[0].slice(),n=hand.length;
+if(sortByGroup){
+const g=groups(hand);hand.sort((a,b)=>g[R(b)].length-g[R(a)].length||b-a)
+}
+const area=$('hand'),max=tall?10:20,rows=n>max?2:1,k=rows===2?Math.ceil(n/2):n;
+let step=tall?Math.min(62,564/Math.max(k-1,1)):Math.min(65,955/Math.max(1,k-1));
+area.style.width='0px';
+area.innerHTML=hand.map(c=>card(c)).join('');
+Array.from(area.children).forEach((el,i)=>{
+let j=i%k,row=i>=k?1:0,cols=row?n-k:k;
+let f=(j-(cols-1)/2),u=cols>1?f/Math.max(5,(cols-1)/2):0;
+let x=f*step-74,y=tall?(rows===1?85:row*120):Math.round(25*u*u)-9;
+el.style.cssText='--x:'+x+'px;--y:'+y+'px;--r:'+(tall?0:u*4.8)+'deg;--d:'+i*24+'ms';
+if(deal)el.classList.add('deal')
+});
+mark()
+}
+function mark(){
+for(let el of $('hand').children){
+let c=Number(el.dataset.c);
+el.classList.toggle('chosen',chosen.has(c));
+el.classList.toggle('drag',!!drag&&drag.cards.has(c))
+}
+}
+function resetSelection(){drag=null;chosen.clear();mark()}
+function resetTurn(){
+hints=[];hintIndex=0;resetSelection();toast('')
+}
+function renderMoves(pop=-1){
+for(let i=0;i<3;i++){
+const m=S.shown[i],area=$('m'+i);
+area.classList.remove('pop');area.innerHTML='';
+if(!m)continue;
+if(typeof m==='string')area.innerHTML='<span class="'+(m==='不出'?'say':'call')+'">'+m+'</span>';
+else{
+const n=m.c.length,available=tall?(i?330:700):(i?446:760);
+let step=Math.min(32,(available-67)/Math.max(n-1,1)),size=1;
+if(step<24){size=available/(67+24*(n-1));step=24}
+area.innerHTML='<div class="stack" style="transform:scale('+size+')">'+m.c.map(c=>card(c,true)).join('')+'</div>'+(n>2?'<div class="combo">'+title[m.t]+'</div>':'');
+area.querySelectorAll('.small:not(:last-child)').forEach(el=>el.style.marginRight=(step-67)+'px')
+}
+if(pop===i){void area.offsetWidth;area.classList.add('pop')}
+}
+}
+function action(id,label,blue=false,big=false){
+return '<button class="act'+(blue?' blue':'')+(big?' primary':'')+'" data-do="'+id+'">'+label+'</button>'
+}
+function renderActions(){
+let msg='',buttons='',mine=S.turn===0;
+if(S.stage==='bid'){
+if(mine){
+msg='轮到你叫分';
+buttons=action('0','不叫',true);
+for(let b=S.bid+1;b<=3;b++)buttons+=action(b,b+' 分')
+}else msg=names[S.turn]+' 正在叫分…'
+}else if(S.stage==='play'){
+if(trust){buttons=action('cancel','取消托管',false,true)}
+else if(mine){
+if(S.last)buttons=action('pass','不出',true);
+buttons+=action('hint','提示',true)+action('play','出牌',false,true);
+if(!S.shown[1]&&!S.shown[2])msg='请出牌'
+}
+}else if(S.stage==='redo')msg='无人叫分，重新发牌…';
+else if(S.stage==='end')buttons=action('result','本局结算');
+$('actions').innerHTML=(msg?'<div id="prompt">'+msg+'</div>':'')+buttons;
+}
+function paint(pop=-1,deal=false){
+$('base').textContent=S.base;$('mult').textContent='×'+S.mult;
+$('money').textContent=user.money.toLocaleString();
+$('kitty').innerHTML=S.lord<0?back.repeat(3):S.kitty.map(c=>card(c,true)).join('');
+$('crest').style.opacity=S.stage==='bid'&&!S.shown[0]?.length?'.25':S.stage==='play'?'.09':'0';
+for(let i=0;i<3;i++){
+$('p'+i).classList.toggle('current',S.turn===i&&['play','bid'].includes(S.stage));
+$('role'+i).textContent=S.lord===i?'地主':'';
+if(i){
+const n=S.hands[i].length;
+$('count'+i).innerHTML='<i></i>'+n;$('count'+i).classList.toggle('low',n<=2)
+}
+}
+$('auto').classList.toggle('on',trust);
+$('auto').innerHTML=icon('auto')+(trust?'取消':'托管');
+$('sort').classList.toggle('on',sortByGroup);
+$('auto').disabled=S.stage!=='play';$('sort').disabled=S.stage==='end';
+renderMoves(pop);
+if(deal||pop===0||$('hand').children.length!==S.hands[0].length)renderHand(deal);
+renderActions()
+}
+function schedule(delay){
+clearTimeout(timer);
+if(paused||busy)return;
+let s=S;
+if(s.stage==='end'){
+timer=setTimeout(()=>showModal('result'),delay??1050);return
+}
+if(s.stage==='redo'){timer=setTimeout(()=>start((starter+1)%3),1200);return}
+if(!s.turn&&!trust)return;
+timer=setTimeout(()=>{
+if(paused||S!==s)return;
+if(s.stage==='bid'){
+let b=bidValue(s.hands[s.turn]);takeBid(b>s.bid?b:0)
+}else if(s.stage==='play')play(decision(s))
+},delay??(s.turn?800+Math.random()*440:650))
+}
+function start(first=0){
+clearTimeout(timer);trust=busy=paused=false;starter=first;modal='';$('veil').hidden=true;
+S=fresh(first);resetTurn();$('fx').innerHTML='';paint(-1,true);fx('deal');schedule(1200)
+}
+function takeBid(b){
+let p=S.turn;
+if(!bidding(S,b))return;
+resetTurn();
+if(S.stage==='play'){
+fx('lord');flourish((S.lord?names[S.lord]:'你')+'当地主');
+paint();schedule(1440);
+}else{fx(b?'tap':'pass');paint(p);schedule()}
+}
+function play(move){
+let p=S.turn;
+if(!step(S,move))return;
+resetTurn();
+if(move&&pow(move)){flourish(title[move.t]+' ×2');fx('bomb')}
+else fx(!move?'pass':move.c.length>=5?'sweep':'card');
+if(S.stage==='end'){
+let delta=gains(S)[0];user.games++;user.money+=delta;
+if(delta>0)user.wins++;
+user.best=Math.max(user.best,delta);save();trust=false;
+if(S.spring)flourish(S.spring+' ×2')
+}
+paint(p);schedule(move&&pow(move)?1330:undefined)
+}
+function doAction(id){
+if(paused)return;
+if(id==='result'){showModal('result');return}
+if(id==='cancel'){setAuto(false);return}
+if(S.turn||trust)return;
+if(S.stage==='bid'){takeBid(+id);return}
+if(S.stage!=='play')return;
+if(id==='pass')play(null);
+if(id==='hint'){
+if(!hints.length)hints=orderMoves(S.hands[0],S.last);
+if(!hints.length){resetSelection();toast('没有能压过的牌');fx('pass');return}
+chosen=new Set(hints[hintIndex++%hints.length].c);mark();fx('pick')
+}
+if(id==='play'){
+if(!chosen.size){toast('请先选择手牌');return}
+const a=[...chosen],m=classify(a,S.last);
+if(!m){toast(classify(a)?'请出相同牌型且更大的牌':'所选牌型不符合规则');fx('pass');return}
+play(m)
+}
+}
+function setAuto(enable){
+if(S.stage!=='play')return;
+trust=enable;resetTurn();paint();schedule();
+toast(trust?'已开启托管':'已取消托管')
+}
+
+function showModal(type){
+clearTimeout(timer);paused=true;modal=type;drag=null;mark();
+let heading='',body='';
+if(type==='result'){
+const net=gains(S),who=net[0]>0,co=S.lord===0?'地主':'农民';
+heading=who?'本局胜利':'本局惜败';
+body='<div class="num">'+(who?'+':'')+net[0]+'</div><p>你是'+co+'　·　底分 '+S.base+'　·　倍数 ×'+S.mult+(S.spring?'　·　'+S.spring:'')+'</p>'+
+net.map((d,i)=>'<div class="row '+(i?'':'me')+'"><b>'+names[i]+'</b><span>'+(S.lord===i?'地主':'农民')+'</span><b>'+(d>0?'+':'')+d+'</b></div>').join('')+
+action('review','查看牌桌',true)+action('again','再来一局',false,true);
+fx(who?'win':'lose')
+}else if(type==='help'){
+heading='玩法说明';
+body='<div class="rules"><h3>叫分与出牌</h3><p>三人各发 17 张牌，留 3 张底牌。每人叫分一次，需高于当前分数。最高分者成为地主，拿走底牌并先出。叫 3 分立即确定地主，全部不叫则重发。</p><p>地主单独一方，两位农民为另一方。任意一人先出完手牌，所在的一方获胜。连续两家不出，上一位出牌者可以重新领出任意牌型。</p><h3>牌型大小</h3><p>大王 ＞ 小王 ＞ 2 ＞ A ＞ K ＞ … ＞ 3。跟牌须同牌型、同张数，比主牌点数。炸弹压普通牌，王炸最大。</p><p>支持单张、对子、三张、三带一、三带一对、顺子（至少 5 张）、连对（至少 3 对）、飞机（至少两组连续三张，可带等组数的单张或对子）、四带两张、四带两对、炸弹和王炸。顺子、连对、飞机主牌不能包含 2 和王。带的单张可成对，带的对子须不同点数。</p><h3>计分</h3><p>底分为最高叫分，每次炸弹、王炸、春天或反春均翻倍。地主胜且农民未出过牌为春天，农民胜且地主只出过一次牌为反春。每位农民输赢底分乘倍数，地主输赢双份。积分只在本机记录。</p><h3>快捷操作</h3><p>点选或滑动选牌，点击桌面清空选择。重复点提示可切换牌型，理牌可切换按大小或按张数排序。空格提示，回车出牌，P 不出，Esc 取消选择。托管可随时取消。</p></div>'
+}else{
+heading='我的战绩';
+body='<p>本机累计积分</p><div class="num">'+user.money.toLocaleString()+'</div><p>初始积分 1,000</p><div class="row"><span>对局</span><span>获胜</span><span>胜率</span></div><div class="row me"><b>'+user.games+'</b><b>'+user.wins+'</b><b>'+(user.games?Math.round(user.wins/user.games*100):0)+'%</b></div><p>单局最高得分　+'+user.best+'</p>'
+}
+$('panel').innerHTML='<button class="tool" data-do="close" aria-label="关闭">×</button><h1 id="panelTitle">'+heading+'</h1>'+body;
+$('veil').hidden=false;$('panel').querySelector('button').focus({preventScroll:true})
+}
+function closeModal(){
+let was=modal;modal='';$('veil').hidden=true;paused=false;
+if(was!=='result')schedule()
+}
+function soundIcon(){
+let el=$('sound');el.innerHTML=icon(user.sound?'sound':'mute');
+el.title=user.sound?'关闭音效':'开启音效';el.setAttribute('aria-label',el.title);el.setAttribute('aria-pressed',user.sound)
+}
+function bind(){
+document.addEventListener('pointerdown',e=>{
+unlock();
+if(e.target.closest('button')){fx('tap');return}
+if(paused||trust||S.stage==='end'||drag||!e.isPrimary||e.button!==0)return;
+let c=e.target.closest('#hand .card');
+if(!c){resetSelection();return}
+drag={id:e.pointerId,cards:new Set([+c.dataset.c]),start:c,last:c};
+$('hand').setPointerCapture(e.pointerId);mark();fx('pick')
+});
+document.addEventListener('pointermove',e=>{
+if(!drag||e.pointerId!==drag.id)return;
+let c=document.elementFromPoint(e.clientX,e.clientY)?.closest('#hand .card');
+if(!c||drag.last===c)return;
+let list=Array.from($('hand').children),i=list.indexOf(drag.start),j=list.indexOf(c);
+if(i<0||j<0)return;
+drag.cards=new Set(list.slice(Math.min(i,j),Math.max(i,j)+1).map(el=>+el.dataset.c));drag.last=c;mark();fx('pick')
+});
+document.addEventListener('pointerup',e=>{
+if(!drag||e.pointerId!==drag.id)return;
+for(let c of drag.cards)chosen.has(c)?chosen.delete(c):chosen.add(c);
+drag=null;mark()
+});
+document.addEventListener('pointercancel',()=>{drag=null;mark()});
+$('actions').onclick=e=>{let b=e.target.closest('button');if(b)doAction(b.dataset.do)};
+$('sort').onclick=()=>{sortByGroup=!sortByGroup;renderHand();$('sort').classList.toggle('on',sortByGroup);fx('card')};
+$('auto').onclick=()=>setAuto(!trust);
+$('score').onclick=()=>showModal('score');$('help').onclick=()=>showModal('help');
+$('sound').onclick=()=>{user.sound=!user.sound;save();soundIcon();unlock();if(master)master.gain.value=user.sound?.62:0;fx('pick')};
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{toast('当前窗口不支持全屏')}};
+document.addEventListener('fullscreenchange',()=>{$('full').innerHTML=icon(document.fullscreenElement?'exit':'full');$('full').title=document.fullscreenElement?'退出全屏':'全屏';resize()});
+$('veil').onclick=e=>{
+let cmd=e.target.closest('button')?.dataset.do;
+if(cmd==='again')start((starter+1)%3);
+else if(cmd==='review'||cmd==='close'||e.target===$('veil'))closeModal()
+};
+window.addEventListener('resize',resize);
+document.addEventListener('keydown',e=>{
+if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+unlock();
+if(e.key==='Escape'){if(paused)closeModal();else if(trust)setAuto(false);else resetSelection();return}
+if(paused){
+if(e.key==='Tab'){
+let all=Array.from($('panel').querySelectorAll('button')),idx=all.indexOf(document.activeElement);
+e.preventDefault();all[(idx+(e.shiftKey?-1:1)+all.length)%all.length].focus()
+}
+return
+}
+if(e.key===' '||e.key==='Enter'){
+if(document.activeElement?.matches('button:focus-visible')&&document.activeElement?.matches('#toolbar *, #extras *'))return;
+e.preventDefault()
+}
+if(S.stage==='bid'&&/^[0-3]$/.test(e.key))doAction(e.key);
+if(S.stage==='play'){
+if(e.key===' ')doAction('hint');
+if(e.key==='Enter')doAction('play');
+if(e.key.toLowerCase()==='p')doAction('pass')
+}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);drag=null;mark()}else if(!paused)schedule()})
+}
+scene();ui();soundIcon();resize();bind();start();
+</script>
+</body>
+</html>
